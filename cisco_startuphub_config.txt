@@ -1,0 +1,91 @@
+Esbjerg:
+
+enable
+configure terminal
+hostname Router_Esbjerg
+
+! Brugersegment (LAN + fremtidigt Wi-Fi)
+interface gig0/0
+ description Esbjerg LAN og Wi-Fi
+ ip address 192.168.3.1 255.255.255.192
+ no shutdown
+
+! Serversegment (Nextcloud, DNS, Proxmox)
+interface gig0/1
+ description Esbjerg Servere
+ ip address 192.168.3.129 255.255.255.240
+ no shutdown
+
+! WAN-forbindelse mod Kolding
+interface serial0/0/0
+ description WAN til Kolding
+ ip address 192.168.3.161 255.255.255.252
+ clock rate 64000
+ no shutdown
+exit
+
+! Statiske ruter til Koldings to segmenter
+ip route 192.168.3.64 255.255.255.192 192.168.3.162
+ip route 192.168.3.144 255.255.255.240 192.168.3.162
+
+! DHCP-pool kun til brugersegmentet (servere har statisk IP)
+ip dhcp excluded-address 192.168.3.1 192.168.3.10
+
+ip dhcp pool ESBJERG_USERS
+ network 192.168.3.0 255.255.255.192
+ default-router 192.168.3.1
+ dns-server 192.168.3.135
+exit
+
+Kolding:
+
+enable
+configure terminal
+hostname Router_Kolding
+
+! Brugersegment (LAN + fremtidigt Wi-Fi)
+interface gig0/0
+ description Kolding LAN og Wi-Fi
+ ip address 192.168.3.65 255.255.255.192
+ no shutdown
+
+! Serversegment (Off-site Backup / Lokal server)
+interface gig0/1
+ description Kolding Servere
+ ip address 192.168.3.145 255.255.255.240
+ no shutdown
+
+! WAN-forbindelse mod Esbjerg
+interface serial0/0/0
+ description WAN til Esbjerg
+ ip address 192.168.3.162 255.255.255.252
+ no shutdown
+exit
+
+! Statiske ruter til Esbjergs to segmenter (eller 0.0.0.0 0.0.0.0 192.168.3.161)
+ip route 192.168.3.0 255.255.255.192 192.168.3.161
+ip route 192.168.3.128 255.255.255.240 192.168.3.161
+
+! DHCP-pool til Koldings brugere (peger på DNS i Esbjerg)
+ip dhcp excluded-address 192.168.3.65 192.168.3.75
+
+ip dhcp pool KOLDING_USERS
+ network 192.168.3.64 255.255.255.192
+ default-router 192.168.3.65
+ dns-server 192.168.3.135
+exit
+
+
+
+Sådan ser den samlede topologi ud:
+Venstre side (Esbjerg): 
+Router_Esbjerg adskiller de 12 medarbejdere på 192.168.3.0/26 (Gig0/0) fra 
+virksomhedens centrale servere (DNS og Nextcloud/Proxmox) på 192.168.3.128/28 (Gig0/1).
+
+Midten (WAN-link): Et dedikeret /30 Serial-link (192.168.3.160/30) forbinder de to routere med statisk routing.
+
+Højre side (Kolding): Router_Kolding adskiller de 6 medarbejdere på 192.168.3.64/26 (Gig0/0)
+Prozmoz backup- og sekundær DNS-serveren på 192.168.3.144/28 (Gig0/1).
+
+
+
