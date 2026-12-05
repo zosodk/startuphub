@@ -89,6 +89,8 @@ a2ensite nextcloud.conf >/dev/null
 echo "[6/6] Genindlæser Apache og optimerer til 24 brugere..."
 
 # Justerer hvor mange instanser der startes i forhold til apache og 24 nextcloud brugere...
+# 18 brugere plus lidt overhead - derfor 24
+
 if [ -f /etc/apache2/mods-available/mpm_prefork.conf ]; then
   cat <<EOF > /etc/apache2/mods-available/mpm_prefork.conf
 <IfModule mpm_prefork_module>
@@ -100,7 +102,9 @@ if [ -f /etc/apache2/mods-available/mpm_prefork.conf ]; then
 </IfModule>
 EOF
 fi
+#Ovenstående er testet i selvstændig mpm script. Virker
 
+#Mangler php memory til 1GB i forhold til 18 brugere, ClamAV osv.
 
 systemctl enable --now apache2
 systemctl reload apache2
