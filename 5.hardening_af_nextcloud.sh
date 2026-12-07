@@ -1,4 +1,5 @@
 WEB_USER="www-data"
+INSTALL_DIR="/var/www/nextcloud"
 SERVER_IP=$(hostname -I | awk '{print $1}')
 # vi beder systemet om  serververns ip adresse, så vi kan returnerer nedenstående oversigt
 
