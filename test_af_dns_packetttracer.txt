@@ -1,0 +1,23 @@
+Sådan opsætter og tester I, om DNS virker i Packet Tracer
+1
+Konfigurer DNS-serveren og opret en A-record
+Åbn serveren (192.168.3.135), gå til Services → DNS, slå DNS Service til (On), og tilføj en A Record med navnet nextcloud.starthub.local og adressen 192.168.3.136 (samt evt. en AAAA Record med fd00:10:10:2::136).
+Verification: Recorden fremgår i tabellen nederst i DNS-vinduet.
+
+2
+Bekræft at klient-PC'en har modtaget DNS-IP via DHCP
+Åbn en klient-PC (f.eks. i Kolding for samtidig at teste WAN-forbindelsen), gå til Desktop → IP Configuration, og klik DHCP.
+Verification: Feltet DNS Server viser 192.168.3.135.
+
+3
+Test DNS-opslag med nslookup og ping
+Åbn Desktop → Command Prompt på klient-PC'en og kør:
+nslookup nextcloud.starthub.local
+og derefter:
+ping nextcloud.starthub.local
+Verification: nslookup svarer med Server: 192.168.3.135 og Address: 192.168.3.136, og ping giver 4 ud af 4 svar (Reply from 192.168.3.136).
+
+4
+Test hele vejen op i applikationslaget (Web Browser)
+Åbn Desktop → Web Browser på klient-PC'en, skriv [http://nextcloud.starthub.local](http://nextcloud.starthub.local) i adressefeltet, og tryk Go.
+Verification: Websiden fra Nextcloud-serveren indlæses i browseren.
